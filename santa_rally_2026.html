@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>SANTA RALLY · 2026 极光复利圣树</title>
+<style>
+  :root {
+    --gold: #f3cf7a;
+    --gold-dim: rgba(243, 207, 122, 0.35);
+    --gold-bright: #fff4d2;
+    --bg-deep: #030711;
+    --glass: rgba(8, 13, 25, 0.68);
+    --glass-strong: rgba(7, 11, 22, 0.92);
+    --border: rgba(243, 207, 122, 0.28);
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --cyan: #22d3ee;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: #f8fafc;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+
+  .font-serif {
+    font-family: "Songti SC", "STSong", "SimSun", Georgia, "Times New Roman", serif;
+  }
+  .font-mono {
+    font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+  }
+
+  /* WebGL Canvas */
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    touch-action: none;
+  }
+  #canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Loading Screen */
+  #loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(circle at 50% 42%, #0c182e 0%, #030711 75%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    transition: opacity 0.7s ease, visibility 0.7s ease;
+  }
+  #loading-screen.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .loader-ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 2px solid rgba(243, 207, 122, 0.16);
+    border-top-color: #f3cf7a;
+    border-right-color: #10b981;
+    animation: spin 1s linear infinite;
+    margin-bottom: 18px;
+    box-shadow: 0 0 24px rgba(243, 207, 122, 0.25);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gold-text {
+    background: linear-gradient(135deg, #fff6db 0%, #f3cf7a 48%, #c98f22 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .loading-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .loading-sub {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  #retry-btn {
+    margin-top: 18px;
+    padding: 10px 24px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #c98f22, #f3cf7a);
+    color: #0b0f19;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: none;
+  }
+
+  /* Glassmorphism utilities */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(243, 207, 122, 0.35);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 240, 190, 0.12);
+  }
+  .cta-gold {
+    background: linear-gradient(135deg, #c88d1f 0%, #f4d27e 50%, #bd8117 100%);
+    color: #0b0f19;
+    border: none;
+    font-weight: 600;
+    box-shadow: 0 4px 18px rgba(243, 207, 122, 0.35);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .cta-gold:active { transform: scale(0.96); }
+
+  /* Top Ticker */
+  .ticker-bar {
+    position: fixed;
+    top: var(--safe-top);
+    left: 0;
+    right: 0;
+    height: 28px;
+    z-index: 20;
+    background: rgba(3, 7, 17, 0.72);
+    border-bottom: 1px solid rgba(243, 207, 122, 0.16);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .ticker-track {
+    display: inline-flex;
+    align-items: center;
+    gap: 24px;
+    white-space: nowrap;
+    padding-left: 100%;
+    animation: tickerMove 36s linear infinite;
+  }
+  @keyframes tickerMove {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Top Header */
+  .top-header {
+    position: fixed;
+    top: calc(var(--safe-top) + 32px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: 4px 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .header-left, .header-right {
+    pointer-events: auto;
+  }
+  .brand-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    flex-shrink: 0;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: rgba(254, 243, 199, 0.72);
+    margin-top: 2px;
+    padding-left: 13px;
+    letter-spacing: 1px;
+  }
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    color: #f8fafc;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .icon-btn.square { width: 32px; padding: 0; }
+  .icon-btn.active {
+    background: rgba(243, 207, 122, 0.22);
+    border-color: rgba(243, 207, 122, 0.65);
+    color: #fde68a;
+  }
+  .theme-pills {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+  }
+  .theme-pill {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .theme-pill.active {
+    background: rgba(243, 207, 122, 0.22);
+    color: #fde68a;
+    font-weight: 600;
+  }
+
+  /* Status Flash Banner (for Black Swan / Rally) */
+  #drama-banner {
+    position: fixed;
+    top: calc(var(--safe-top) + 110px);
+    left: 50%;
+    transform: translateX(-50%) scale(0.95);
+    z-index: 25;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    white-space: nowrap;
+  }
+  #drama-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+  #drama-banner.crash {
+    background: rgba(159, 18, 57, 0.85);
+    border: 1px solid rgba(251, 113, 133, 0.7);
+    color: #ffe4e6;
+    box-shadow: 0 0 24px rgba(244, 63, 94, 0.55);
+  }
+  #drama-banner.rally {
+    background: rgba(6, 78, 59, 0.85);
+    border: 1px solid rgba(243, 207, 122, 0.75);
+    color: #fef3c7;
+    box-shadow: 0 0 24px rgba(243, 207, 122, 0.5);
+  }
+
+  /* Pure Mode */
+  body.pure-mode .ticker-bar,
+  body.pure-mode .top-header,
+  body.pure-mode .bottom-dock,
+  body.pure-mode .quick-float {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+  }
+  #exit-pure-btn {
+    position: fixed;
+    top: calc(var(--safe-top) + 12px);
+    right: 12px;
+    z-index: 40;
+    display: none;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #fde68a;
+    cursor: pointer;
+  }
+  body.pure-mode #exit-pure-btn { display: inline-flex; align-items: center; gap: 5px; }
+
+  /* Quick Floating Action (Santa Rally Pulse) */
+  .quick-float {
+    position: fixed;
+    right: 12px;
+    bottom: calc(var(--safe-bottom) + 82px);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: opacity 0.35s ease;
+  }
+  .float-mini-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fde68a;
+    cursor: pointer;
+  }
+  .float-mini-btn.active {
+    background: rgba(243, 207, 122, 0.25);
+    border-color: rgba(243, 207, 122, 0.7);
+  }
+
+  /* Bottom Thumb Dock */
+  .bottom-dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 12px);
+    transform: translateX(-50%);
+    z-index: 20;
+    width: calc(100% - 20px);
+    max-width: 460px;
+    border-radius: 22px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .dock-btn {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    border-radius: 16px;
+    padding: 7px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.18s ease, transform 0.15s ease;
+  }
+  .dock-btn:active { transform: scale(0.94); }
+  .dock-btn.primary {
+    background: linear-gradient(135deg, rgba(201, 143, 34, 0.92), rgba(244, 210, 126, 0.95));
+    color: #0b0f19;
+    font-weight: 600;
+    box-shadow: 0 2px 14px rgba(243, 207, 122, 0.35);
+  }
+  .dock-btn .ico { font-size: 18px; line-height: 1; }
+  .dock-btn .lbl { font-size: 10px; line-height: 1.1; white-space: nowrap; }
+  .dock-badge {
+    position: absolute;
+    top: 3px;
+    right: 8px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Inspect Floating Card */
+  #inspect-card {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 84px);
+    transform: translateX(-50%);
+    z-index: 30;
+    width: calc(100% - 24px);
+    max-width: 400px;
+    border-radius: 20px;
+    padding: 16px;
+    display: none;
+  }
+  #inspect-card.open { display: block; animation: slideUp 0.25s ease; }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translate(-50%, 16px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* Bottom Sheet Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(2, 5, 12, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 86dvh;
+    border-radius: 24px 24px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: var(--safe-bottom);
+    animation: sheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 16px; }
+    .modal-sheet { border-radius: 22px; max-height: 88dvh; padding-bottom: 0; }
+  }
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .sheet-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .sheet-title { font-size: 15px; font-weight: 700; }
+  .sheet-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .close-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sheet-body {
+    padding: 16px 18px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Form Controls */
+  .field-label {
+    display: block;
+    font-size: 12px;
+    color: #fde68a;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .form-group { margin-bottom: 14px; }
+  .input-box {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 10px 12px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+  }
+  .input-box:focus { border-color: rgba(243, 207, 122, 0.7); }
+  textarea.input-box { resize: none; line-height: 1.5; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .opt-card {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .opt-card.active {
+    background: rgba(243, 207, 122, 0.18);
+    border-color: #f3cf7a;
+    color: #fff4d2;
+  }
+  .pill-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #cbd5e1;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-btn.active {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #34d399;
+    color: #a7f3d0;
+  }
+  .color-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* 3D Flip Oracle Card */
+  .oracle-stage {
+    perspective: 1100px;
+    width: 100%;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  .oracle-inner {
+    position: relative;
+    width: 100%;
+    min-height: 390px;
+    transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+  .oracle-inner.flipped { transform: rotateY(180deg); }
+  .oracle-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 22px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: center;
+  }
+  .oracle-front {
+    border: 1.5px solid rgba(243, 207, 122, 0.45);
+    background: linear-gradient(160deg, #10192d 0%, #070c18 100%);
+    justify-content: center;
+    align-items: center;
+  }
+  .oracle-back {
+    transform: rotateY(180deg);
+    border: 1.5px solid rgba(243, 207, 122, 0.65);
+    background: linear-gradient(160deg, #182034 0%, #0a0f1d 100%);
+  }
+
+  /* Upgrade Action Row */
+  .action-row {
+    width: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .action-row:active { background: rgba(243, 207, 122, 0.14); }
+  .badge-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(243, 207, 122, 0.16);
+    color: #fde68a;
+    white-space: nowrap;
+  }
+
+  /* Wall Item */
+  .wall-item {
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+  .wall-item:active { background: rgba(243, 207, 122, 0.12); }
+
+  /* Toast */
+  #toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 96px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 90;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: #fef3c7;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: 90%;
+    text-align: center;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-ring"></div>
+  <div class="loading-title gold-text">正在点亮极光复利圣树...</div>
+  <div id="loading-status" class="loading-sub">正在连接高速图形引擎，请稍候</div>
+  <button id="retry-btn" onclick="window.location.reload()">重新加载</button>
+</div>
+
+<!-- 3D Canvas -->
+<div id="canvas-wrap"></div>
+
+<!-- Top Live Financial Blessing Ticker -->
+<div class="ticker-bar font-mono">
+  <div id="ticker-track" class="ticker-track"></div>
+</div>
+
+<!-- Top Compact Header -->
+<header class="top-header">
+  <div class="header-left">
+    <div class="brand-title">
+      <span class="status-dot"></span>
+      <span class="gold-text">SANTA RALLY · 2026</span>
+    </div>
+    <div class="brand-sub font-serif">极光复利圣树 · 账户长虹</div>
+  </div>
+  <div class="header-right">
+    <div class="ctrl-row">
+      <button id="btn-audio" class="icon-btn square glass" onclick="toggleAudio()" title="冬日风铃音效">🔇</button>
+      <button class="icon-btn glass" onclick="openShareModal()" style="color:#fde68a;border-color:rgba(243,207,122,0.5);">
+        <span>🔗</span><span>接力分享</span>
+      </button>
+      <button class="icon-btn square glass" onclick="togglePureMode()" title="纯净截图模式">👁️</button>
+    </div>
+    <div class="theme-pills glass">
+      <button id="th-bull" class="theme-pill active" onclick="setTheme('bull')">极光金牛</button>
+      <button id="th-ashare" class="theme-pill" onclick="setTheme('ashare')">A股长红</button>
+      <button id="th-us" class="theme-pill" onclick="setTheme('us')">美股极光</button>
+    </div>
+  </div>
+</header>
+
+<!-- Pure Mode Exit -->
+<button id="exit-pure-btn" class="glass" onclick="togglePureMode()">👁️ 退出纯净模式</button>
+
+<!-- Drama Status Banner -->
+<div id="drama-banner"></div>
+
+<!-- Quick Right Floating Actions -->
+<div class="quick-float">
+  <button class="float-mini-btn glass" onclick="triggerSantaRally()" title="触发圣诞行情拉升脉冲">📈</button>
+  <button id="btn-orbit" class="float-mini-btn glass active" onclick="toggleAutoOrbit()" title="电影级环绕运镜">🎬</button>
+</div>
+
+<!-- Bottom Thumb Dock (5 Clear Actions) -->
+<nav class="bottom-dock glass">
+  <button class="dock-btn primary" onclick="openHangModal()">
+    <span class="ico">🎁</span>
+    <span class="lbl">挂礼物</span>
+  </button>
+  <button class="dock-btn" onclick="openDecorateModal()">
+    <span class="ico">✨</span>
+    <span class="lbl">装扮</span>
+  </button>
+  <button class="dock-btn" onclick="openOracleModal()">
+    <span class="ico">🎴</span>
+    <span class="lbl">灵签</span>
+  </button>
+  <button class="dock-btn" onclick="triggerBlackSwan()">
+    <span class="ico">⚡</span>
+    <span class="lbl">深V</span>
+  </button>
+  <button class="dock-btn" onclick="openWallModal()">
+    <span class="ico">📜</span>
+    <span class="lbl">祝福墙</span>
+    <span id="wall-badge" class="dock-badge">5</span>
+  </button>
+</nav>
+
+<!-- Tap-to-Inspect Ornament Card -->
+<div id="inspect-card" class="glass-strong">
+  <button class="close-x" onclick="closeInspect()" style="position:absolute;top:12px;right:12px;">✕</button>
+  <div style="display:flex;align-items:center;gap:10px;padding-right:32px;">
+    <div id="ins-icon" style="width:42px;height:42px;border-radius:12px;background:rgba(243,207,122,0.16);border:1px solid rgba(243,207,122,0.4);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🐂</div>
+    <div style="min-width:0;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span id="ins-sender" style="font-weight:700;font-size:15px;color:#fef3c7;"></span>
+        <span id="ins-tag" style="font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.18);color:#6ee7b7;border:1px solid rgba(16,185,129,0.35);"></span>
+      </div>
+      <div id="ins-ticker" class="font-mono" style="font-size:11px;color:#f3cf7a;margin-top:2px;"></div>
+    </div>
+  </div>
+  <div id="ins-unlocked" style="margin-top:12px;">
+    <p id="ins-msg" class="font-serif" style="font-size:14px;line-height:1.65;color:#f1f5f9;background:rgba(255,255,255,0.05);padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.08);"></p>
+  </div>
+  <div id="ins-locked" style="margin-top:12px;display:none;text-align:center;padding:14px;border-radius:12px;background:rgba(12,74,110,0.38);border:1px solid rgba(56,189,248,0.35);">
+    <div style="font-size:20px;margin-bottom:4px;">⏳</div>
+    <div style="font-size:13px;font-weight:600;color:#bae6fd;">2027 跨年时间胶囊 · 已封存</div>
+    <div id="ins-countdown" class="font-mono" style="font-size:12px;color:#7dd3fc;margin-top:6px;"></div>
+    <button onclick="peekCapsule()" style="margin-top:10px;background:none;border:none;color:#fde68a;font-size:11px;text-decoration:underline;cursor:pointer;">提前拆封预览</button>
+  </div>
+  <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;">
+    <button onclick="inspectNext()" class="pill-btn">🎯 下一个</button>
+    <button onclick="likeInspected()" class="pill-btn" style="background:rgba(243,207,122,0.18);border-color:rgba(243,207,122,0.5);color:#fde68a;font-weight:600;">
+      <span>🍀 接好运</span><span id="ins-likes" class="font-mono">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- Modal 1: Hang Gift / Time Capsule -->
+<div id="modal-hang" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-hang')">
+  <div class="modal-sheet glass-strong">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title gold-text">🎁 挂上礼物 / 封存 2027 胶囊</div>
+        <div class="sheet-sub">挂上后自动生成接力链接，可发给朋友一起装扮</div>
+      </div>
+      <button class="close-x" onclick="closeModal('modal-hang')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <form id="hang-form" onsubmit="submitGift(event)">
+        <div class="form-group">
+          <label class="field-label">1. 选择 3D 金融挂件</label>
+          <div id="gift-type-grid" class="grid-3"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">2. 光晕色调</label>
+          <div id="gift-color-row" class="pill-wrap"></div>
+        </div>
+        <div class="grid-2 form-group">
+          <div>
+            <label class="field-label">3. 你的花名 *</label>
+            <input id="f-sender" class="input-box" type="text" required maxlength="14" placeholder="如：价值投资老张">
+          </div>
+          <div>
+            <label class="field-label">2027 看好标的</label>
+            <input id="f-ticker" class="input-box font-mono" type="text" maxlength="14" placeholder="如：$NVDA / 红利">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">4. 投资人标签</label>
+          <div id="gift-tag-row" class="pill-wrap"></div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">5. 祝福语 / 2027 Flag *</label>
+          <textarea id="f-msg" class="input-box" rows="3" required maxlength="120" placeholder="写下圣诞跨年祝福或你的 2027 投资预言..."></textarea>
+        </div>
+        <div class="form-group" style="padding:12px;border-radius:12px;background:rgba(12,74,110,0.3);border:1px solid rgba(56,189,248,0.28);">
+          <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+            <div>
+              <div style="font-size:12px;font-weight:600;color:#bae6fd;">⏳ 封存为 2027 跨年时间胶囊</div>
+              <div style="font-size:11px;color:#94a3b8;margin-top:2px;">挂件将环绕冰晶锁环，倒计时至 2027-01-01 解封</div>
+            </div>
+            <input id="f-capsule" type="checkbox" style="width:18px;height:18px;accent-color:#38bdf8;">
+          </label>
+        </div>
+        <button type="submit" class="cta-gold" style="width:100%;padding:12px;border-radius:14px;font-size:14px;">
+          ✨ 挂上圣树 · 燃放烟花
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Collaborative Tree Upgrades -->
+<div id="modal-decorate" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-decorate')">
+  <div class="modal-sheet glass-strong">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title gold-text">✨ 共建装扮 · 极光复利圣树</div>
+        <div class="sheet-sub">所有装扮都会保存在接力链接中，越传越璀璨</div>
+      </div>
+      <button class="close-x" onclick="closeModal('modal-decorate')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div style="padding:12px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(243,207,122,0.25);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:600;color:#fde68a;">🕯️ 点亮一根长阳牛市灯柱</span>
+          <span id="dec-pillar-cnt" class="badge-pill font-mono">0 / 12</span>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">在底座观星台外圈竖起一根发光 3D 长阳柱</div>
+        <div style="display:flex;gap:8px;">
+          <input id="pillar-name" class="input-box" type="text" maxlength="10" placeholder="输入你的署名" style="padding:8px 10px;font-size:13px;">
+          <button onclick="lightBullPillar()" class="cta-gold" style="padding:0 14px;border-radius:12px;font-size:12px;white-space:nowrap;">点亮</button>
+        </div>
+      </div>
+
+      <button class="action-row" onclick="upgradeGoldRibbon()">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#fef3c7;">✨ 加注复利金带辉光</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">增强螺旋金带亮度并触发圣诞行情脉冲</div>
+        </div>
+        <span id="dec-ribbon-lv" class="badge-pill font-mono">Lv.1</span>
+      </button>
+
+      <button class="action-row" onclick="toggleDividendSnow()">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#fef3c7;">❄️ 撒下派息金雪</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">切换漫天璀璨金色派息雪花</div>
+        </div>
+        <span id="dec-snow-st" class="badge-pill">已开启</span>
+      </button>
+
+      <button class="action-row" onclick="launchFireworks(4);closeModal('modal-decorate');showToast('🎆 跨年牛市烟花齐放！');">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:#fecdd3;">🎆 燃放跨年牛市烟花</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;">在极光夜空齐放金红翠三色粒子烟花</div>
+        </div>
+        <span class="badge-pill" style="background:rgba(244,63,94,0.2);color:#fda4af;">立即燃放</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: 2027 Market Oracle -->
+<div id="modal-oracle" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-oracle')">
+  <div style="width:100%;max-width:360px;padding:16px;display:flex;flex-direction:column;align-items:center;">
+    <div class="oracle-stage">
+      <div id="oracle-inner" class="oracle-inner">
+        <div class="oracle-face oracle-front">
+          <div class="font-mono" style="font-size:11px;letter-spacing:3px;color:rgba(243,207,122,0.8);">2027 ALPHA ORACLE</div>
+          <div style="width:74px;height:74px;border-radius:50%;background:rgba(243,207,122,0.12);border:1px solid rgba(243,207,122,0.45);display:flex;align-items:center;justify-content:center;font-size:36px;margin:18px 0;">🎴</div>
+          <div class="font-serif gold-text" style="font-size:22px;font-weight:700;">2027 投资灵签</div>
+          <p style="font-size:12px;color:#94a3b8;margin-top:8px;line-height:1.6;">默念你的 2027 投资心愿<br>抽取专属复利运势与策略锦囊</p>
+          <button onclick="drawOracle()" class="cta-gold" style="margin-top:22px;padding:11px 28px;border-radius:999px;font-size:14px;">✨ 诚心抽签</button>
+        </div>
+        <div class="oracle-face oracle-back">
+          <div>
+            <span id="ora-rank" class="badge-pill font-serif">上上签</span>
+            <div id="ora-title" class="font-serif gold-text" style="font-size:24px;font-weight:700;margin-top:10px;">戴维斯双击</div>
+            <div style="width:44px;height:1px;background:rgba(243,207,122,0.4);margin:12px auto;"></div>
+            <p id="ora-verse" class="font-serif" style="font-size:14px;line-height:1.8;color:#fef3c7;padding:0 6px;"></p>
+          </div>
+          <div style="padding:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(243,207,122,0.2);margin-top:12px;">
+            <div class="font-mono" style="font-size:10px;color:#f3cf7a;">2027 运势指数</div>
+            <div id="ora-luck" style="font-size:12px;color:#34d399;margin-top:3px;font-weight:600;"></div>
+          </div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+            <button onclick="hangOracle()" class="cta-gold" style="width:100%;padding:10px;border-radius:12px;font-size:13px;">🎁 将此灵签挂上圣树</button>
+            <div class="grid-2">
+              <button onclick="document.getElementById('oracle-inner').classList.remove('flipped')" class="pill-btn" style="justify-content:center;padding:8px;">再抽一签</button>
+              <button onclick="closeModal('modal-oracle')" class="pill-btn" style="justify-content:center;padding:8px;">收下离开</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="close-x" onclick="closeModal('modal-oracle')" style="margin-top:14px;width:36px;height:36px;">✕</button>
+  </div>
+</div>
+
+<!-- Modal 4: Blessing Wall -->
+<div id="modal-wall" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-wall')">
+  <div class="modal-sheet glass-strong">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title gold-text">📜 祝福墙 &amp; 2027 时间胶囊</div>
+        <div class="sheet-sub">点击任意祝福，镜头自动飞向对应 3D 挂件</div>
+      </div>
+      <button class="close-x" onclick="closeModal('modal-wall')">✕</button>
+    </div>
+    <div id="wall-list" class="sheet-body"></div>
+  </div>
+</div>
+
+<!-- Modal 5: Relay Share Modal -->
+<div id="modal-share" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-share')">
+  <div class="modal-sheet glass-strong">
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title gold-text">🔗 接力分享 · 邀请好友一起装扮</div>
+        <div class="sheet-sub">已将当前所有礼物、灯柱与装扮压缩进专属链接</div>
+      </div>
+      <button class="close-x" onclick="closeModal('modal-share')">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.6;margin-bottom:10px;">
+        点击下方按钮复制祝福文案和专属链接，直接发到微信群或好友聊天；好友点开后就能看到你挂上的礼物，并继续接力装扮！
+      </div>
+      <textarea id="share-preview" class="input-box" rows="4" readonly style="font-size:12px;color:#fde68a;margin-bottom:12px;"></textarea>
+      <button onclick="copyShareText()" class="cta-gold" style="width:100%;padding:12px;border-radius:14px;font-size:14px;">
+        📋 一键复制接力文案与链接
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="glass-strong"></div>
+
+<script>
+/* ============================================================================
+ * 1. RESILIENT MULTI-CDN LOADER FOR THREE.JS r128 (CHINA-FAST FIRST)
+ * ========================================================================== */
+(function loadThreeResilient() {
+  var cdns = [
+    'https://cdn.staticfile.net/three.js/r128/three.min.js',
+    'https://cdn.bootcdn.net/ajax/libs/three.js/r128/three.min.js',
+    'https://registry.npmmirror.com/three/0.128.0/files/build/three.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://fastly.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+  ];
+  var idx = 0;
+  var statusEl = document.getElementById('loading-status');
+
+  function tryNext() {
+    if (window.THREE) {
+      bootApp();
+      return;
+    }
+    if (idx >= cdns.length) {
+      statusEl.textContent = '网络连接较慢，未能加载 3D 引擎，请检查网络后重试。';
+      document.getElementById('retry-btn').style.display = 'inline-block';
+      return;
+    }
+    var url = cdns[idx++];
+    statusEl.textContent = '正在加载极光渲染引擎 (' + idx + '/' + cdns.length + ')...';
+    var s = document.createElement('script');
+    s.src = url;
+    s.async = true;
+    var timedOut = false;
+    var timer = setTimeout(function() {
+      timedOut = true;
+      s.onerror = s.onload = null;
+      tryNext();
+    }, 6500);
+    s.onload = function() {
+      if (timedOut) return;
+      clearTimeout(timer);
+      if (window.THREE) bootApp(); else tryNext();
+    };
+    s.onerror = function() {
+      if (timedOut) return;
+      clearTimeout(timer);
+      tryNext();
+    };
+    document.head.appendChild(s);
+  }
+  tryNext();
+})();
+
+/* ============================================================================
+ * 2. DATA, THEMES, ORACLES & RELAY URL STATE (#d=... + localStorage)
+ * ========================================================================== */
+var GIFT_TYPES = [
+  { id: 'bull', name: '华尔街金牛', icon: '🐂' },
+  { id: 'candle', name: '涨停红K棒', icon: '📈' },
+  { id: 'snowball', name: '复利雪球', icon: '🔮' },
+  { id: 'box', name: '高股息金匣', icon: '🎁' },
+  { id: 'rocket', name: '登月舱', icon: '🚀' },
+  { id: 'diamond', name: '钻石手棱镜', icon: '💎' }
+];
+var AURA_COLORS = [
+  { name: '香槟金', hex: '#f3cf7a' },
+  { name: '涨停红', hex: '#f43f5e' },
+  { name: '牛市翠', hex: '#10b981' },
+  { name: '量化青', hex: '#22d3ee' },
+  { name: '星云紫', hex: '#a855f7' }
+];
+var INVESTOR_TAGS = ['价值投资', '量化极客', '趋势猎手', '长期复利', '钻石手', '红利收租'];
+
+var ORACLES = [
+  { rank: '上上签', title: '戴维斯双击', verse: '估值业绩双龙出海，静待花开主升浪起。2027 买在无人问津，卖在人声鼎沸。', luck: '复利爆发力 ★★★★★' },
+  { rank: '上上签', title: '复利滚雪球', verse: '长坡厚雪润无声，时间玫瑰终成林。不求一夜暴富，但求年年正收益。', luck: '稳健夏普值 ★★★★★' },
+  { rank: '上签', title: '钻石手定力', verse: '千磨万击还坚劲，洗盘洗不掉信仰。拿稳核心好筹码，静候十倍主升浪。', luck: '持仓定力 ★★★★★' },
+  { rank: '上上签', title: '穿越周期', verse: '冬去春来终有时，极光璀璨照前程。愿君 2027 身心康健，财富与自由同行。', luck: '全局胜率 ★★★★★' },
+  { rank: '吉签', title: '逆向抄底', verse: '别人恐惧我贪婪，黄金坑里拾明珠。保留现金好子弹，一阳穿三线。', luck: '抄底精准度 ★★★★☆' },
+  { rank: '上上签', title: '顺势长虹', verse: '利好频传风口至，紫气东来满堂红。顺势而为不猜顶，让利润自由奔跑。', luck: '趋势顺风度 ★★★★★' },
+  { rank: '吉签', title: '高息护城河', verse: '红利滚滚似江流，现金流里藏自由。涨跌皆可安然眠，躺赢亦是真功夫。', luck: '现金流护城河 ★★★★☆' },
+  { rank: '上上签', title: 'Alpha 觉醒', verse: '众人皆追 Beta 浪，君独寻得 Alpha 光。独立思考避拥挤，超额收益自然来。', luck: '超额收益 ★★★★★' }
+];
+
+var SEED_GIFTS = [
+  { id: 's1', t: 'bull', c: '#f3cf7a', s: '复利守望者', g: '长期复利', k: '纳指100', m: '愿 2027 年你的账户如极光般璀璨，穿越周期，长坡厚雪，回撤归零！', cap: 0, l: 18 },
+  { id: 's2', t: 'candle', c: '#f43f5e', s: '趋势猎手阿明', g: '趋势猎手', k: 'AI算力', m: '祝各位投资搭子天天吃大肉，买在起爆点，卖在最高峰，账户长虹！', cap: 0, l: 24 },
+  { id: 's3', t: 'snowball', c: '#10b981', s: '时间的朋友', g: '钻石手', k: '$NVDA', m: '写给 2027 的自己：熬过震荡洗盘，守住好公司的筹码，跨年见！', cap: 1, l: 15 },
+  { id: 's4', t: 'rocket', c: '#22d3ee', s: '量化极客Kevin', g: '量化极客', k: '硬科技', m: 'May your Alpha be high and Max Drawdown be zero. 2027 To The Moon!', cap: 0, l: 21 },
+  { id: 's5', t: 'box', c: '#a855f7', s: '红利收租婆', g: '红利收租', k: '红利低波', m: '不求暴富，但求年年分红不断、平安喜乐，祝大家圣诞快乐！', cap: 0, l: 19 }
+];
+
+var appState = {
+  theme: 'bull',
+  ribbonLv: 1,
+  goldSnow: true,
+  pillars: ['复利君', 'Alpha'],
+  gifts: SEED_GIFTS.slice()
+};
+
+var selType = 'bull', selColor = '#f3cf7a', selTag = '价值投资';
+var inspectedId = null, currentOracle = null;
+var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+// UTF-8 Base64URL encode/decode for Relay Hash
+function encodeState(obj) {
+  try {
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (e) { return ''; }
+}
+function decodeState(str) {
+  try {
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch (e) { return null; }
+}
+
+function loadPersistedState() {
+  var loadedFromHash = false;
+  var hash = window.location.hash || '';
+  if (hash.indexOf('#d=') === 0) {
+    var parsed = decodeState(hash.slice(3));
+    if (parsed && Array.isArray(parsed.gifts)) {
+      appState = {
+        theme: parsed.theme || 'bull',
+        ribbonLv: parsed.ribbonLv || 1,
+        goldSnow: parsed.goldSnow !== undefined ? parsed.goldSnow : true,
+        pillars: Array.isArray(parsed.pillars) ? parsed.pillars : [],
+        gifts: parsed.gifts
+      };
+      loadedFromHash = true;
+    }
+  } else {
+    try {
+      var saved = localStorage.getItem('santa_rally_2026_v1');
+      if (saved) {
+        var p = JSON.parse(saved);
+        if (p && Array.isArray(p.gifts)) appState = p;
+      }
+    } catch (e) {}
+  }
+  return loadedFromHash;
+}
+
+function saveAndSyncHash() {
+  try { localStorage.setItem('santa_rally_2026_v1', JSON.stringify(appState)); } catch (e) {}
+  var compact = {
+    theme: appState.theme,
+    ribbonLv: appState.ribbonLv,
+    goldSnow: appState.goldSnow,
+    pillars: appState.pillars.slice(0, 12),
+    gifts: appState.gifts.slice(0, 24)
+  };
+  var encoded = encodeState(compact);
+  if (encoded) {
+    try { history.replaceState(null, '', '#d=' + encoded); } catch (e) { window.location.hash = 'd=' + encoded; }
+  }
+}
+
+/* ============================================================================
+ * 3. WEB AUDIO GENERATIVE WINTER CHIMES & SFX
+ * ========================================================================== */
+var audioCtx = null, audioOn = false, chimeTimer = null;
+var PENTA = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+
+function ensureAudio() {
+  if (!audioCtx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playTone(freq, dur, vol, type) {
+  if (!audioCtx || !audioOn) return;
+  try {
+    var now = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator();
+    var g = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(vol || 0.04, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 1.4));
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + (dur || 1.4));
+  } catch (e) {}
+}
+function playSparkle() {
+  if (!audioOn) return;
+  [1046.5, 1318.5, 1567.98, 2093.0].forEach(function(n, i) {
+    setTimeout(function() { playTone(n, 0.9, 0.032, 'sine'); }, i * 65);
+  });
+}
+function loopChimes() {
+  if (!audioOn) return;
+  playTone(PENTA[Math.floor(Math.random() * PENTA.length)], 2.2, 0.028, 'sine');
+  chimeTimer = setTimeout(loopChimes, 1600 + Math.random() * 1800);
+}
+window.toggleAudio = function() {
+  ensureAudio();
+  audioOn = !audioOn;
+  var btn = document.getElementById('btn-audio');
+  btn.textContent = audioOn ? '🎵' : '🔇';
+  btn.classList.toggle('active', audioOn);
+  if (audioOn) { playSparkle(); loopChimes(); showToast('🎵 已开启冬日风铃音景'); }
+  else { if (chimeTimer) clearTimeout(chimeTimer); showToast('🔇 已静音'); }
+};
+
+/* ============================================================================
+ * 4. THREE.JS r128 NATIVE MOBILE-OPTIMIZED 3D ENGINE
+ * ========================================================================== */
+var scene, camera, renderer, clock;
+var auroraMat, treePoints, treeMat, ribbonGroup, ribbonMat, klineMeshes = [];
+var starGroup, astro1, astro2, glyphGroup, snowPoints, snowPos, goldSnowMat;
+var ornamentsGroup, ornamentMap = {}, pillarsGroup, pillarMeshes = [];
+var fireworks = [], glowTex;
+
+// Custom Touch + Mouse Orbit Controller State
+var camTheta = 0.2, camPhi = 1.24, camRadius = isMobile ? 24.5 : 21.5;
+var targetTheta = camTheta, targetPhi = camPhi, targetRadius = camRadius;
+var lookTarget, desiredLookTarget;
+var autoOrbit = true;
+var assembleProg = 0;
+var blackSwanActive = false, blackSwanTime = 0;
+var rallyWave = -1;
+
+var THEMES = {
+  bull: {
+    c1: [0.06, 0.72, 0.50], c2: [0.95, 0.81, 0.48], c3: [1.0, 0.96, 0.84],
+    a1: [0.02, 0.46, 0.34], a2: [0.06, 0.65, 0.91], a3: [0.95, 0.81, 0.48],
+    kUp: 0x10b981, kAlt: 0xf3cf7a
+  },
+  ashare: {
+    c1: [0.88, 0.11, 0.28], c2: [0.98, 0.75, 0.14], c3: [1.0, 0.90, 0.91],
+    a1: [0.74, 0.07, 0.23], a2: [0.96, 0.62, 0.05], a3: [0.99, 0.64, 0.69],
+    kUp: 0xf43f5e, kAlt: 0xfbbf24
+  },
+  us: {
+    c1: [0.02, 0.59, 0.41], c2: [0.13, 0.83, 0.93], c3: [0.88, 0.95, 1.0],
+    a1: [0.03, 0.38, 0.28], a2: [0.04, 0.71, 0.83], a3: [0.65, 0.55, 0.98],
+    kUp: 0x10b981, kAlt: 0x22d3ee
+  }
+};
+
+function makeGlowTex() {
+  var c = document.createElement('canvas');
+  c.width = 64; c.height = 64;
+  var ctx = c.getContext('2d');
+  var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.28, 'rgba(255,248,220,0.85)');
+  g.addColorStop(0.6, 'rgba(255,255,255,0.16)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeGlyphTex(txt) {
+  var c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  var ctx = c.getContext('2d');
+  ctx.font = 'bold 38px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(243,207,122,0.95)';
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = '#fff5d6';
+  ctx.fillText(txt, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+
+function bootApp() {
+  var fromHash = loadPersistedState();
+  initScene();
+  initOrbitTouchControls();
+  renderFormSelectors();
+  applyThemeTo3D(appState.theme);
+  syncOrnaments3D();
+  syncPillars3D();
+  updateUIStats();
+  animate();
+
+  setTimeout(function() {
+    document.getElementById('loading-screen').classList.add('hidden');
+    if (fromHash) {
+      showToast('🎄 已同步 ' + appState.gifts.length + ' 份好友接力礼物与装扮！');
+    }
+  }, 450);
+}
+
+function initScene() {
+  var wrap = document.getElementById('canvas-wrap');
+  clock = new THREE.Clock();
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x030711, 0.014);
+
+  camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+  lookTarget = new THREE.Vector3(0, 5.8, 0);
+  desiredLookTarget = lookTarget.clone();
+
+  renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
+  wrap.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+  var p1 = new THREE.PointLight(0xf3cf7a, 2.2, 42); p1.position.set(8, 14, 10); scene.add(p1);
+  var p2 = new THREE.PointLight(0x10b981, 1.8, 42); p2.position.set(-9, 10, -8); scene.add(p2);
+
+  glowTex = makeGlowTex();
+  ornamentsGroup = new THREE.Group();
+  pillarsGroup = new THREE.Group();
+
+  buildAuroraDome();
+  buildObservatoryBase();
+  buildParticleTree();
+  buildKlineGarland();
+  buildAlphaStar();
+  buildQuantGlyphs();
+  buildSnow();
+
+  scene.add(ornamentsGroup);
+  scene.add(pillarsGroup);
+
+  window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+}
+
+function buildAuroraDome() {
+  var th = THEMES[appState.theme];
+  auroraMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uA: { value: new THREE.Vector3(th.a1[0], th.a1[1], th.a1[2]) },
+      uB: { value: new THREE.Vector3(th.a2[0], th.a2[1], th.a2[2]) },
+      uC: { value: new THREE.Vector3(th.a3[0], th.a3[1], th.a3[2]) }
+    },
+    vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: [
+      'varying vec3 vP; uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uC;',
+      'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+      'float noise(vec2 p){ vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);',
+      '  return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y); }',
+      'void main(){',
+      '  vec3 d = normalize(vP);',
+      '  vec3 sky = mix(vec3(0.01,0.025,0.06), vec3(0.02,0.05,0.11), clamp(d.y,0.,1.));',
+      '  float h = clamp(d.y,0.,1.);',
+      '  vec2 uv = vec2(atan(d.z,d.x)*2.4, h*3.2);',
+      '  float n1 = noise(vec2(uv.x + uTime*0.09, uv.y*0.5 - uTime*0.04));',
+      '  float n2 = noise(vec2(uv.x*2.1 - uTime*0.06, uv.y*0.9 + n1*1.5));',
+      '  float cur = smoothstep(0.32,0.82,n2) * smoothstep(0.04,0.32,h) * (1.0 - smoothstep(0.55,0.92,h));',
+      '  vec3 col = mix(uA, uB, n1); col = mix(col, uC, smoothstep(0.55,0.85,n2)*0.45);',
+      '  gl_FragColor = vec4(sky + col * cur * 0.78, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  scene.add(new THREE.Mesh(new THREE.SphereGeometry(90, 32, 20), auroraMat));
+}
+
+function buildObservatoryBase() {
+  var floor = new THREE.Mesh(
+    new THREE.CircleGeometry(32, 48),
+    new THREE.MeshStandardMaterial({ color: 0x050a16, roughness: 0.25, metalness: 0.75 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  [4.8, 6.2, 7.8].forEach(function(r, i) {
+    var ring = new THREE.Mesh(
+      new THREE.RingGeometry(r - 0.03, r + 0.03, 72),
+      new THREE.MeshBasicMaterial({
+        color: i === 2 ? 0x10b981 : 0xf3cf7a, transparent: true, opacity: i === 0 ? 0.55 : 0.28,
+        side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+      })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02 + i * 0.005;
+    scene.add(ring);
+  });
+
+  // Rising 3D Bull Equity Curve around base
+  var pts = [];
+  for (var i = 0; i <= 56; i++) {
+    var t = i / 56;
+    var a = t * Math.PI * 1.65 - Math.PI * 0.8;
+    var r = 6.5 + Math.pow(t, 1.7) * 1.5 + Math.sin(i * 0.8) * 0.14;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, 0.08 + Math.pow(t, 2.2) * 0.58, Math.sin(a) * r));
+  }
+  var curve = new THREE.CatmullRomCurve3(pts);
+  scene.add(new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 80, 0.04, 6, false),
+    new THREE.MeshBasicMaterial({ color: 0xf3cf7a, transparent: true, opacity: 0.88 })
+  ));
+}
+
+function buildParticleTree() {
+  var count = isMobile ? 11000 : 22000;
+  var geo = new THREE.BufferGeometry();
+  var pos = new Float32Array(count * 3);
+  var start = new Float32Array(count * 3);
+  var cmix = new Float32Array(count);
+  var sz = new Float32Array(count);
+  var ph = new Float32Array(count);
+
+  for (var i = 0; i < count; i++) {
+    var i3 = i * 3;
+    var h = Math.pow(Math.random(), 0.85);
+    var y = 0.5 + h * 11.8;
+    var bough = Math.sin(h * Math.PI * 10.5) * 0.18 + 0.86;
+    var coneR = (1.0 - h) * 4.5 * bough;
+    var ang = h * Math.PI * 18.0 + Math.random() * Math.PI * 2.0;
+    var r = coneR * Math.pow(Math.random(), 0.42);
+    pos[i3] = Math.cos(ang) * r;
+    pos[i3 + 1] = y;
+    pos[i3 + 2] = Math.sin(ang) * r;
+
+    var sa = Math.random() * Math.PI * 2;
+    var sr = 9.0 + Math.random() * 14.0;
+    start[i3] = Math.cos(sa) * sr;
+    start[i3 + 1] = 0.3 + Math.random() * 4.0;
+    start[i3 + 2] = Math.sin(sa) * sr;
+
+    cmix[i] = Math.random();
+    sz[i] = (isMobile ? 0.85 : 0.7) + Math.random() * 1.45;
+    ph[i] = Math.random() * Math.PI * 2;
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aStart', new THREE.BufferAttribute(start, 3));
+  geo.setAttribute('aMix', new THREE.BufferAttribute(cmix, 1));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+  geo.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+
+  var th = THEMES[appState.theme];
+  treeMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTime: { value: 0 },
+      uAssemble: { value: 0 },
+      uCrash: { value: 0 },
+      uWave: { value: -1.0 },
+      uC1: { value: new THREE.Vector3(th.c1[0], th.c1[1], th.c1[2]) },
+      uC2: { value: new THREE.Vector3(th.c2[0], th.c2[1], th.c2[2]) },
+      uC3: { value: new THREE.Vector3(th.c3[0], th.c3[1], th.c3[2]) },
+      uPR: { value: Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2) }
+    },
+    vertexShader: [
+      'attribute vec3 aStart; attribute float aMix; attribute float aSize; attribute float aPhase;',
+      'uniform float uTime; uniform float uAssemble; uniform float uCrash; uniform float uWave; uniform float uPR;',
+      'uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3;',
+      'varying vec3 vCol; varying float vAlp;',
+      'void main(){',
+      '  float e = 1.0 - pow(1.0 - uAssemble, 3.0);',
+      '  vec3 p = mix(aStart, position, e);',
+      '  float sw = (1.0 - e) * 4.2; float cs=cos(sw), sn=sin(sw);',
+      '  p.xz = mat2(cs,-sn,sn,cs) * p.xz;',
+      '  if(uCrash > 0.001){',
+      '    p.y = mix(p.y, 0.22 + mod(aPhase, 0.55), uCrash * 0.92);',
+      '    p.xz *= (1.0 + uCrash * 1.4);',
+      '  }',
+      '  p.y += sin(uTime * 1.6 + aPhase) * 0.04;',
+      '  vec3 col = mix(uC1, uC2, smoothstep(0.0, 0.72, aMix));',
+      '  if(aMix > 0.82) col = uC3;',
+      '  if(uCrash > 0.04) col = mix(col, vec3(1.0, 0.14, 0.25), clamp(uCrash * 1.4, 0.0, 1.0));',
+      '  float hn = clamp((p.y - 0.5) / 11.8, 0.0, 1.0);',
+      '  float wg = uWave >= 0.0 ? exp(-pow((hn - uWave) * 7.0, 2.0)) : 0.0;',
+      '  col = mix(col, vec3(1.0, 0.94, 0.65), wg);',
+      '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+      '  gl_Position = projectionMatrix * mv;',
+      '  gl_PointSize = (aSize * 21.0 + wg * 18.0) * uPR * (1.0 / -mv.z);',
+      '  vCol = col; vAlp = 0.78 + 0.22 * sin(uTime * 2.4 + aPhase) + wg * 0.35;',
+      '}'
+    ].join('\n'),
+    fragmentShader: [
+      'varying vec3 vCol; varying float vAlp;',
+      'void main(){',
+      '  float d = length(gl_PointCoord - vec2(0.5));',
+      '  if(d > 0.5) discard;',
+      '  float s = pow(1.0 - d * 2.0, 2.1);',
+      '  gl_FragColor = vec4(vCol, s * vAlp);',
+      '}'
+    ].join('\n')
+  });
+
+  treePoints = new THREE.Points(geo, treeMat);
+  scene.add(treePoints);
+
+  // Inner soft volumetric glow core sprite for cinema bloom look
+  var coreHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: 0xf3cf7a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false
+  }));
+  coreHalo.position.set(0, 5.5, 0);
+  coreHalo.scale.set(11, 14, 1);
+  scene.add(coreHalo);
+}
+
+function buildKlineGarland() {
+  ribbonGroup = new THREE.Group();
+  var th = THEMES[appState.theme];
+  for (var s = 0; s < 2; s++) {
+    var pts = [];
+    for (var i = 0; i <= 110; i++) {
+      var t = i / 110;
+      var y = 0.7 + t * 11.0;
+      var r = (1 - t) * 4.55 + 0.3;
+      var a = t * Math.PI * 2 * 4.0 + s * Math.PI;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r));
+    }
+    var curve = new THREE.CatmullRomCurve3(pts);
+    var mat = new THREE.MeshBasicMaterial({
+      color: s === 0 ? 0xf3cf7a : 0x34d399, transparent: true, opacity: s === 0 ? 0.78 : 0.42, blending: THREE.AdditiveBlending
+    });
+    if (s === 0) ribbonMat = mat;
+    ribbonGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 110, s === 0 ? 0.036 : 0.022, 6, false), mat));
+
+    // 16 Crystal Candlesticks per strand = 32 total
+    for (var k = 1; k <= 16; k++) {
+      var kt = k / 17;
+      var pos = curve.getPointAt(kt);
+      var cg = new THREE.Group();
+      var isMain = (k + s) % 3 !== 0;
+      var bMat = new THREE.MeshStandardMaterial({
+        color: isMain ? th.kUp : th.kAlt, emissive: isMain ? th.kUp : th.kAlt,
+        emissiveIntensity: 0.7, transparent: true, opacity: 0.9, roughness: 0.15
+      });
+      var h = 0.28 + (k % 3) * 0.1;
+      cg.add(new THREE.Mesh(new THREE.BoxGeometry(0.11, h, 0.11), bMat));
+      cg.add(new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, h + 0.24, 6), new THREE.MeshBasicMaterial({ color: 0xfde68a })));
+      cg.position.copy(pos);
+      cg.userData = { isMain: isMain, mat: bMat };
+      klineMeshes.push(cg);
+      ribbonGroup.add(cg);
+    }
+  }
+  scene.add(ribbonGroup);
+}
+
+function buildAlphaStar() {
+  starGroup = new THREE.Group();
+  starGroup.position.set(0, 12.6, 0);
+  var gm = new THREE.MeshStandardMaterial({ color: 0xffe8a3, emissive: 0xd49b28, emissiveIntensity: 0.9, metalness: 0.9, roughness: 0.15 });
+  starGroup.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), gm));
+  var r1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), gm); r1.scale.set(0.5, 3.2, 0.5);
+  var r2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), gm); r2.scale.set(3.0, 0.5, 0.5);
+  var r3 = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), gm); r3.scale.set(0.5, 0.5, 3.0);
+  starGroup.add(r1, r2, r3);
+
+  var rm = new THREE.MeshBasicMaterial({ color: 0xf3cf7a, transparent: true, opacity: 0.75 });
+  astro1 = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.022, 8, 36), rm);
+  astro2 = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.016, 8, 36), rm);
+  astro2.rotation.x = Math.PI / 2.2;
+  starGroup.add(astro1, astro2);
+
+  var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfde68a, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending }));
+  halo.scale.set(5.4, 5.4, 1);
+  starGroup.add(halo);
+  scene.add(starGroup);
+}
+
+function buildQuantGlyphs() {
+  glyphGroup = new THREE.Group();
+  var list = ['α', 'CAGR', 'Sharpe', '∞', 'BULL', 'ROE', '↑+10%'];
+  list.forEach(function(txt, i) {
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: makeGlyphTex(txt), transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    var a = (i / list.length) * Math.PI * 2;
+    var r = 5.3 + (i % 2) * 1.3;
+    var y = 2.4 + (i / list.length) * 8.2;
+    sp.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+    sp.scale.set(1.25, 1.25, 1);
+    sp.userData = { baseY: y, ph: i * 1.1 };
+    glyphGroup.add(sp);
+  });
+  scene.add(glyphGroup);
+}
+
+function buildSnow() {
+  var cnt = isMobile ? 750 : 1300;
+  var geo = new THREE.BufferGeometry();
+  snowPos = new Float32Array(cnt * 3);
+  for (var i = 0; i < cnt; i++) {
+    snowPos[i * 3] = (Math.random() - 0.5) * 42;
+    snowPos[i * 3 + 1] = Math.random() * 24;
+    snowPos[i * 3 + 2] = (Math.random() - 0.5) * 42;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+  goldSnowMat = new THREE.PointsMaterial({
+    size: 0.28, map: glowTex, color: appState.goldSnow ? 0xf3cf7a : 0xe0f2fe,
+    transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  snowPoints = new THREE.Points(geo, goldSnowMat);
+  scene.add(snowPoints);
+}
+
+function getSpotPos(idx) {
+  var ga = 2.3999632;
+  var t = ((idx * 0.14) % 0.72) + 0.13;
+  var y = 1.6 + t * 9.6;
+  var r = (1 - t) * 4.2 + 0.65;
+  var a = idx * ga;
+  return new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+}
+
+function createOrnament(item, idx) {
+  var g = new THREE.Group();
+  var col = new THREE.Color(item.c || '#f3cf7a');
+  var mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55, metalness: 0.8, roughness: 0.2 });
+  var gold = new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xd49b28, emissiveIntensity: 0.45, metalness: 0.9, roughness: 0.15 });
+
+  if (item.t === 'bull') {
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 10, 24), gold));
+    g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mat));
+    var hL = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 8), gold); hL.position.set(-0.2, 0.23, 0); hL.rotation.z = 0.65;
+    var hR = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 8), gold); hR.position.set(0.2, 0.23, 0); hR.rotation.z = -0.65;
+    g.add(hL, hR);
+  } else if (item.t === 'candle') {
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.48, 0.22), mat));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.76, 8), gold));
+  } else if (item.t === 'snowball') {
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.52, roughness: 0.1 })));
+    g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), gold));
+  } else if (item.t === 'box') {
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: col, emissiveIntensity: 0.3 })));
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.39, 0.07), gold));
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.39, 0.39), gold));
+  } else if (item.t === 'rocket') {
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.4, 10), gold));
+    var nose = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 10), mat); nose.position.y = 0.31; g.add(nose);
+    g.rotation.z = -0.28;
+  } else {
+    var dm = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), mat); dm.scale.y = 1.25; g.add(dm);
+  }
+
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending }));
+  sp.scale.set(1.5, 1.5, 1);
+  g.add(sp);
+
+  if (item.cap) {
+    var lr = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.024, 8, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.92 }));
+    lr.rotation.x = Math.PI / 3;
+    lr.userData.isLock = true;
+    g.add(lr);
+  }
+
+  var hit = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 8), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.userData = { id: item.id };
+  g.add(hit);
+
+  var pos = getSpotPos(idx);
+  g.position.copy(pos);
+  g.userData = { id: item.id, baseY: pos.y, ph: Math.random() * Math.PI * 2 };
+  return g;
+}
+
+function syncOrnaments3D() {
+  while (ornamentsGroup.children.length) ornamentsGroup.remove(ornamentsGroup.children[0]);
+  ornamentMap = {};
+  appState.gifts.forEach(function(item, idx) {
+    var m = createOrnament(item, idx);
+    ornamentsGroup.add(m);
+    ornamentMap[item.id] = m;
+  });
+  document.getElementById('wall-badge').textContent = appState.gifts.length;
+  updateTicker();
+}
+
+function syncPillars3D() {
+  while (pillarsGroup.children.length) pillarsGroup.remove(pillarsGroup.children[0]);
+  pillarMeshes = [];
+  appState.pillars.slice(0, 12).forEach(function(name, idx) {
+    var g = new THREE.Group();
+    var a = (idx / 12) * Math.PI * 2 + 0.3;
+    var r = 8.1;
+    var h = 1.25 + (idx % 3) * 0.32;
+    var body = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, h, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.8, transparent: true, opacity: 0.9 })
+    );
+    body.position.y = h / 2 + 0.12;
+    var wick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, h + 0.5, 6), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+    wick.position.y = h / 2 + 0.16;
+    var flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfde68a, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending }));
+    flame.position.y = h + 0.42; flame.scale.set(1.2, 1.2, 1);
+    g.add(body, wick, flame);
+    g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    pillarsGroup.add(g);
+    pillarMeshes.push(g);
+  });
+}
+
+function launchFireworks(n) {
+  for (var b = 0; b < (n || 3); b++) {
+    setTimeout(function() {
+      var cnt = isMobile ? 55 : 90;
+      var geo = new THREE.BufferGeometry();
+      var pos = new Float32Array(cnt * 3);
+      var vels = [];
+      var ox = (Math.random() - 0.5) * 16, oy = 11 + Math.random() * 6, oz = -2 - Math.random() * 8;
+      var pal = [0xf3cf7a, 0x10b981, 0xf43f5e, 0x22d3ee];
+      var col = new THREE.Color(pal[Math.floor(Math.random() * pal.length)]);
+      for (var i = 0; i < cnt; i++) {
+        pos[i * 3] = ox; pos[i * 3 + 1] = oy; pos[i * 3 + 2] = oz;
+        var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = 3.5 + Math.random() * 4.5;
+        vels.push(new THREE.Vector3(sp * Math.sin(ph) * Math.cos(th), sp * Math.cos(ph), sp * Math.sin(ph) * Math.sin(th)));
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+        size: 0.4, map: glowTex, color: col, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      scene.add(pts);
+      fireworks.push({ pts: pts, vels: vels, life: 1.0 });
+      playSparkle();
+    }, b * 240);
+  }
+}
+
+/* ============================================================================
+ * 5. CUSTOM SMOOTH TOUCH + MOUSE ORBIT & TAP RAYCASTER
+ * ========================================================================== */
+function initOrbitTouchControls() {
+  var el = renderer.domElement;
+  var dragging = false, pinchDist = 0;
+  var startX = 0, startY = 0, lastX = 0, lastY = 0, downTime = 0;
+  var raycaster = new THREE.Raycaster();
+  var pointer = new THREE.Vector2();
+
+  function handleTap(clientX, clientY) {
+    pointer.x = (clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    var hits = raycaster.intersectObjects(ornamentsGroup.children, true);
+    if (hits.length > 0) {
+      var o = hits[0].object;
+      while (o && !o.userData.id && o.parent) o = o.parent;
+      if (o && o.userData.id) focusGift(o.userData.id);
+    }
+  }
+
+  el.addEventListener('mousedown', function(e) {
+    dragging = true; startX = lastX = e.clientX; startY = lastY = e.clientY; downTime = Date.now();
+  });
+  window.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 6) setAutoOrbit(false);
+    targetTheta -= dx * 0.007;
+    targetPhi = Math.max(0.45, Math.min(1.52, targetPhi - dy * 0.006));
+  });
+  window.addEventListener('mouseup', function(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) < 10 && Date.now() - downTime < 350) {
+      handleTap(e.clientX, e.clientY);
+    }
+  });
+  el.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    targetRadius = Math.max(8, Math.min(36, targetRadius + e.deltaY * 0.015));
+  }, { passive: false });
+
+  el.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) {
+      dragging = true;
+      startX = lastX = e.touches[0].clientX;
+      startY = lastY = e.touches[0].clientY;
+      downTime = Date.now();
+    } else if (e.touches.length === 2) {
+      dragging = false;
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+
+  el.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (e.touches.length === 1 && dragging) {
+      var tx = e.touches[0].clientX, ty = e.touches[0].clientY;
+      var dx = tx - lastX, dy = ty - lastY;
+      lastX = tx; lastY = ty;
+      if (Math.hypot(tx - startX, ty - startY) > 8) setAutoOrbit(false);
+      targetTheta -= dx * 0.0085;
+      targetPhi = Math.max(0.45, Math.min(1.52, targetPhi - dy * 0.007));
+    } else if (e.touches.length === 2) {
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        targetRadius = Math.max(8, Math.min(36, targetRadius - (d - pinchDist) * 0.045));
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+
+  el.addEventListener('touchend', function(e) {
+    if (dragging && e.changedTouches.length === 1) {
+      var t = e.changedTouches[0];
+      if (Math.hypot(t.clientX - startX, t.clientY - startY) < 12 && Date.now() - downTime < 350) {
+        handleTap(t.clientX, t.clientY);
+      }
+    }
+    dragging = false;
+    pinchDist = 0;
+  }, { passive: true });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  var el = clock.getElapsedTime();
+
+  if (assembleProg < 1) {
+    assembleProg = Math.min(1, assembleProg + dt / 2.8);
+    treeMat.uniforms.uAssemble.value = assembleProg;
+  }
+  treeMat.uniforms.uTime.value = el;
+  auroraMat.uniforms.uTime.value = el;
+
+  // Black Swan Flash Crash & Deep-V Reversal
+  if (blackSwanActive) {
+    blackSwanTime += dt;
+    var cv = 0;
+    if (blackSwanTime < 0.8) {
+      cv = Math.pow(blackSwanTime / 0.8, 2);
+    } else if (blackSwanTime < 1.45) {
+      cv = 1.0;
+    } else if (blackSwanTime < 2.6) {
+      var t = (blackSwanTime - 1.45) / 1.15;
+      cv = 1.0 - (1.0 - Math.pow(1.0 - t, 3.0));
+    } else {
+      blackSwanActive = false;
+      cv = 0;
+      rallyWave = 0;
+      launchFireworks(4);
+      showDramaBanner('📈 深V强力反转！再创新高！', 'rally');
+    }
+    treeMat.uniforms.uCrash.value = cv;
+  }
+
+  // Santa Rally Wave
+  if (rallyWave >= 0) {
+    rallyWave += dt * 0.72;
+    if (rallyWave > 1.4) rallyWave = -1;
+    treeMat.uniforms.uWave.value = rallyWave;
+  }
+
+  // Rotation
+  var rotSpd = 0.055 + (appState.ribbonLv - 1) * 0.01;
+  treePoints.rotation.y += dt * rotSpd;
+  ribbonGroup.rotation.y = treePoints.rotation.y;
+  ornamentsGroup.rotation.y = treePoints.rotation.y;
+  ornamentsGroup.visible = assembleProg > 0.7 && !blackSwanActive;
+  ribbonGroup.visible = !blackSwanActive;
+
+  // Ornaments float
+  for (var id in ornamentMap) {
+    var m = ornamentMap[id];
+    m.position.y = m.userData.baseY + Math.sin(el * 2.0 + m.userData.ph) * 0.06;
+    m.rotation.y = el * 0.65 + m.userData.ph;
+    for (var c = 0; c < m.children.length; c++) {
+      if (m.children[c].userData.isLock) m.children[c].rotation.z = el * 1.4;
+    }
+  }
+
+  // Star & Glyphs
+  starGroup.rotation.y = el * 0.45;
+  astro1.rotation.x = el * 0.8; astro1.rotation.y = el * 0.5;
+  astro2.rotation.z = -el * 0.7;
+  glyphGroup.rotation.y = -el * 0.04;
+  glyphGroup.children.forEach(function(sp) {
+    sp.position.y = sp.userData.baseY + Math.sin(el * 0.9 + sp.userData.ph) * 0.3;
+  });
+
+  // Snow
+  for (var i = 0; i < snowPos.length; i += 3) {
+    snowPos[i + 1] -= dt * 1.05;
+    snowPos[i] += Math.sin(el * 0.6 + i) * dt * 0.22;
+    if (snowPos[i + 1] < 0) snowPos[i + 1] = 24;
+  }
+  snowPoints.geometry.attributes.position.needsUpdate = true;
+
+  // Fireworks
+  for (var f = fireworks.length - 1; f >= 0; f--) {
+    var fw = fireworks[f];
+    fw.life -= dt * 0.72;
+    if (fw.life <= 0) {
+      scene.remove(fw.pts); fw.pts.geometry.dispose(); fw.pts.material.dispose();
+      fireworks.splice(f, 1); continue;
+    }
+    var arr = fw.pts.geometry.attributes.position.array;
+    for (var j = 0; j < fw.vels.length; j++) {
+      fw.vels[j].y -= dt * 2.5;
+      fw.vels[j].multiplyScalar(0.985);
+      arr[j * 3] += fw.vels[j].x * dt;
+      arr[j * 3 + 1] += fw.vels[j].y * dt;
+      arr[j * 3 + 2] += fw.vels[j].z * dt;
+    }
+    fw.pts.geometry.attributes.position.needsUpdate = true;
+    fw.pts.material.opacity = fw.life;
+  }
+
+  // Camera damping
+  if (autoOrbit) {
+    targetTheta += dt * 0.14;
+    desiredLookTarget.set(0, 5.8, 0);
+  }
+  camTheta += (targetTheta - camTheta) * 0.08;
+  camPhi += (targetPhi - camPhi) * 0.08;
+  camRadius += (targetRadius - camRadius) * 0.08;
+  lookTarget.lerp(desiredLookTarget, 0.08);
+
+  camera.position.set(
+    lookTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta),
+    lookTarget.y + camRadius * Math.cos(camPhi),
+    lookTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta)
+  );
+  camera.lookAt(lookTarget);
+
+  renderer.render(scene, camera);
+}
+
+/* ============================================================================
+ * 6. UI INTERACTIONS, MODALS & RELAY SHARING
+ * ========================================================================== */
+function applyThemeTo3D(key) {
+  var th = THEMES[key] || THEMES.bull;
+  treeMat.uniforms.uC1.value.set(th.c1[0], th.c1[1], th.c1[2]);
+  treeMat.uniforms.uC2.value.set(th.c2[0], th.c2[1], th.c2[2]);
+  treeMat.uniforms.uC3.value.set(th.c3[0], th.c3[1], th.c3[2]);
+  auroraMat.uniforms.uA.value.set(th.a1[0], th.a1[1], th.a1[2]);
+  auroraMat.uniforms.uB.value.set(th.a2[0], th.a2[1], th.a2[2]);
+  auroraMat.uniforms.uC.value.set(th.a3[0], th.a3[1], th.a3[2]);
+  klineMeshes.forEach(function(k) {
+    var col = k.userData.isMain ? th.kUp : th.kAlt;
+    k.userData.mat.color.setHex(col);
+    k.userData.mat.emissive.setHex(col);
+  });
+  ['bull', 'ashare', 'us'].forEach(function(k) {
+    document.getElementById('th-' + k).classList.toggle('active', k === key);
+  });
+}
+
+window.setTheme = function(key) {
+  appState.theme = key;
+  applyThemeTo3D(key);
+  rallyWave = 0;
+  saveAndSyncHash();
+  showToast('已切换主题配色 ✨');
+};
+
+window.triggerBlackSwan = function() {
+  if (blackSwanActive) return;
+  blackSwanActive = true;
+  blackSwanTime = 0;
+  showDramaBanner('⚡ 黑天鹅洗盘预警！拿稳筹码...', 'crash');
+};
+
+window.triggerSantaRally = function() {
+  rallyWave = 0;
+  playSparkle();
+  showDramaBanner('📈 圣诞行情脉冲 · 复利直上云霄！', 'rally');
+};
+
+function setAutoOrbit(val) {
+  autoOrbit = val;
+  document.getElementById('btn-orbit').classList.toggle('active', autoOrbit);
+}
+window.toggleAutoOrbit = function() {
+  setAutoOrbit(!autoOrbit);
+  showToast(autoOrbit ? '🎬 已开启电影环绕运镜' : '👆 已切换自由触控视角');
+};
+
+window.togglePureMode = function() {
+  document.body.classList.toggle('pure-mode');
+  closeInspect();
+};
+
+function showDramaBanner(txt, cls) {
+  var b = document.getElementById('drama-banner');
+  b.textContent = txt;
+  b.className = cls + ' show';
+  clearTimeout(b._t);
+  b._t = setTimeout(function() { b.classList.remove('show'); }, 2400);
+}
+
+var toastTimer = null;
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { t.classList.remove('show'); }, 2600);
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, function(m) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+  });
+}
+
+function updateTicker() {
+  var base = [
+    '<span style="color:#fb7185;font-weight:700;">SANTA +20.27%</span>',
+    '<span style="color:#34d399;">ALPHA ∞</span>',
+    '<span style="color:#fde68a;">CAGR ↑</span>',
+    '<span style="color:#38bdf8;">DRAWDOWN 0.00%</span>'
+  ];
+  var wishes = appState.gifts.slice(0, 6).map(function(g) {
+    return '<span style="color:#fef3c7;">🎁 ' + esc(g.s) + (g.k ? ' [' + esc(g.k) + ']' : '') + ': ' + (g.cap ? '封存了2027时间胶囊' : esc(g.m.slice(0, 18))) + '</span>';
+  });
+  document.getElementById('ticker-track').innerHTML = base.concat(wishes, base).join('<span style="color:rgba(243,207,122,0.4);">✦</span>');
+}
+
+function updateUIStats() {
+  document.getElementById('dec-pillar-cnt').textContent = appState.pillars.length + ' / 12';
+  document.getElementById('dec-ribbon-lv').textContent = 'Lv.' + appState.ribbonLv;
+  document.getElementById('dec-snow-st').textContent = appState.goldSnow ? '派息金雪' : '冬日白雪';
+  if (ribbonMat) ribbonMat.opacity = Math.min(1.0, 0.72 + (appState.ribbonLv - 1) * 0.07);
+  if (goldSnowMat) goldSnowMat.color.setHex(appState.goldSnow ? 0xf3cf7a : 0xe0f2fe);
+}
+
+function renderFormSelectors() {
+  document.getElementById('gift-type-grid').innerHTML = GIFT_TYPES.map(function(t) {
+    return '<button type="button" class="opt-card ' + (t.id === selType ? 'active' : '') + '" onclick="pickType(\'' + t.id + '\')"><span style="font-size:20px;">' + t.icon + '</span><span style="font-size:11px;">' + t.name + '</span></button>';
+  }).join('');
+  document.getElementById('gift-color-row').innerHTML = AURA_COLORS.map(function(c) {
+    return '<button type="button" class="pill-btn ' + (c.hex === selColor ? 'active' : '') + '" onclick="pickColor(\'' + c.hex + '\')"><span class="color-dot" style="background:' + c.hex + ';"></span>' + c.name + '</button>';
+  }).join('');
+  document.getElementById('gift-tag-row').innerHTML = INVESTOR_TAGS.map(function(tag) {
+    return '<button type="button" class="pill-btn ' + (tag === selTag ? 'active' : '') + '" onclick="pickTag(\'' + tag + '\')">' + tag + '</button>';
+  }).join('');
+}
+window.pickType = function(id) { selType = id; renderFormSelectors(); };
+window.pickColor = function(hex) { selColor = hex; renderFormSelectors(); };
+window.pickTag = function(tag) { selTag = tag; renderFormSelectors(); };
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
+window.openHangModal = function() { openModal('modal-hang'); };
+window.openDecorateModal = function() { updateUIStats(); openModal('modal-decorate'); };
+window.openOracleModal = function() {
+  document.getElementById('oracle-inner').classList.remove('flipped');
+  openModal('modal-oracle');
+};
+window.openWallModal = function() {
+  var html = appState.gifts.map(function(g) {
+    var meta = GIFT_TYPES.find(function(x) { return x.id === g.t; }) || GIFT_TYPES[0];
+    return '<div class="wall-item" onclick="closeModal(\'modal-wall\');focusGift(\'' + g.id + '\')">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+      '<div style="font-size:13px;font-weight:600;color:#fef3c7;">' + meta.icon + ' ' + esc(g.s) + (g.k ? ' <span class="font-mono" style="font-size:11px;color:#f3cf7a;">' + esc(g.k) + '</span>' : '') + '</div>' +
+      '<span style="font-size:11px;color:#fde68a;">🍀 ' + (g.l || 0) + '</span></div>' +
+      '<div style="font-size:12px;color:#cbd5e1;margin-top:6px;line-height:1.5;">' + (g.cap ? '⏳ 已封存为 2027 跨年时间胶囊' : esc(g.m)) + '</div></div>';
+  }).join('');
+  document.getElementById('wall-list').innerHTML = html;
+  openModal('modal-wall');
+};
+
+window.submitGift = function(e) {
+  e.preventDefault();
+  var s = document.getElementById('f-sender').value.trim();
+  var k = document.getElementById('f-ticker').value.trim();
+  var m = document.getElementById('f-msg').value.trim();
+  var cap = document.getElementById('f-capsule').checked ? 1 : 0;
+  if (!s || !m) return;
+
+  var item = { id: 'g' + Date.now().toString(36), t: selType, c: selColor, s: s, g: selTag, k: k, m: m, cap: cap, l: 1 };
+  appState.gifts.unshift(item);
+  saveAndSyncHash();
+  syncOrnaments3D();
+
+  closeModal('modal-hang');
+  document.getElementById('hang-form').reset();
+  rallyWave = 0;
+  launchFireworks(4);
+  focusGift(item.id);
+  showToast('✨ 礼物已挂上圣树！点击右上角「接力分享」发给朋友吧');
+};
+
+window.lightBullPillar = function() {
+  if (appState.pillars.length >= 12) { showToast('🕯️ 底座 12 根长阳牛市灯柱已全部点亮！'); return; }
+  var name = document.getElementById('pillar-name').value.trim() || '多头好友';
+  appState.pillars.push(name);
+  document.getElementById('pillar-name').value = '';
+  saveAndSyncHash();
+  syncPillars3D();
+  updateUIStats();
+  closeModal('modal-decorate');
+  rallyWave = 0;
+  launchFireworks(2);
+  showToast('🕯️ ' + name + ' 点亮了第 ' + appState.pillars.length + ' 根长阳牛市灯柱！');
+};
+
+window.upgradeGoldRibbon = function() {
+  appState.ribbonLv = Math.min(5, appState.ribbonLv + 1);
+  saveAndSyncHash();
+  updateUIStats();
+  rallyWave = 0;
+  playSparkle();
+  showToast('✨ 复利金带辉光已升级至 Lv.' + appState.ribbonLv);
+};
+
+window.toggleDividendSnow = function() {
+  appState.goldSnow = !appState.goldSnow;
+  saveAndSyncHash();
+  updateUIStats();
+  showToast(appState.goldSnow ? '❄️ 已开启金色派息雪花！' : '❄️ 已切换冬日白雪');
+};
+
+window.drawOracle = function() {
+  currentOracle = ORACLES[Math.floor(Math.random() * ORACLES.length)];
+  document.getElementById('ora-rank').textContent = currentOracle.rank;
+  document.getElementById('ora-title').textContent = currentOracle.title;
+  document.getElementById('ora-verse').textContent = currentOracle.verse;
+  document.getElementById('ora-luck').textContent = currentOracle.luck;
+  document.getElementById('oracle-inner').classList.add('flipped');
+  playSparkle();
+};
+window.hangOracle = function() {
+  if (!currentOracle) return;
+  closeModal('modal-oracle');
+  document.getElementById('f-msg').value = '【2027灵签·' + currentOracle.title + '】' + currentOracle.verse;
+  openHangModal();
+};
+
+function focusGift(id) {
+  var item = appState.gifts.find(function(x) { return x.id === id; });
+  var mesh = ornamentMap[id];
+  if (!item || !mesh) return;
+  setAutoOrbit(false);
+  var wp = new THREE.Vector3();
+  mesh.getWorldPosition(wp);
+  desiredLookTarget.copy(wp);
+  targetTheta = Math.atan2(wp.x, wp.z);
+  targetPhi = 1.25;
+  targetRadius = isMobile ? 12.5 : 10.5;
+  showInspectCard(item, false);
+  playTone(880, 1.0, 0.035, 'sine');
+}
+window.focusGift = focusGift;
+
+function showInspectCard(item, peek) {
+  inspectedId = item.id;
+  var meta = GIFT_TYPES.find(function(x) { return x.id === item.t; }) || GIFT_TYPES[0];
+  document.getElementById('ins-icon').textContent = meta.icon;
+  document.getElementById('ins-sender').textContent = item.s;
+  document.getElementById('ins-tag').textContent = item.g || '投资好友';
+  document.getElementById('ins-ticker').textContent = item.k ? '2027 关注：' + item.k : '';
+  document.getElementById('ins-likes').textContent = item.l || 0;
+
+  var unlockTs = new Date('2027-01-01T00:00:00+08:00').getTime();
+  var locked = item.cap && Date.now() < unlockTs && !peek;
+  document.getElementById('ins-unlocked').style.display = locked ? 'none' : 'block';
+  document.getElementById('ins-locked').style.display = locked ? 'block' : 'none';
+  if (locked) {
+    var diff = Math.max(0, unlockTs - Date.now());
+    var d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
+    document.getElementById('ins-countdown').textContent = '距离 2027-01-01 解封还有 ' + d + ' 天 ' + h + ' 小时';
+  } else {
+    document.getElementById('ins-msg').textContent = item.m;
+  }
+  document.getElementById('inspect-card').classList.add('open');
+}
+window.peekCapsule = function() {
+  var item = appState.gifts.find(function(x) { return x.id === inspectedId; });
+  if (item) showInspectCard(item, true);
+};
+window.closeInspect = function() {
+  document.getElementById('inspect-card').classList.remove('open');
+  inspectedId = null;
+};
+window.inspectNext = function() {
+  if (!appState.gifts.length) return;
+  var idx = appState.gifts.findIndex(function(x) { return x.id === inspectedId; });
+  focusGift(appState.gifts[(idx + 1) % appState.gifts.length].id);
+};
+window.likeInspected = function() {
+  var item = appState.gifts.find(function(x) { return x.id === inspectedId; });
+  if (!item) return;
+  item.l = (item.l || 0) + 1;
+  document.getElementById('ins-likes').textContent = item.l;
+  saveAndSyncHash();
+  playTone(1046.5, 0.8, 0.035, 'sine');
+  showToast('🍀 接好运成功！2027 复利加仓！');
+};
+
+window.openShareModal = function() {
+  saveAndSyncHash();
+  var url = window.location.href;
+  var text = '🎄 我在「2026 极光复利圣树」挂上了新年礼物与牛市祝福！目前已有 ' + appState.gifts.length + ' 份礼物、点亮 ' + appState.pillars.length + ' 根长阳灯柱，快来接力挂上你的 2027 祝福👇\n' + url;
+  document.getElementById('share-preview').value = text;
+  openModal('modal-share');
+};
+
+window.copyShareText = function() {
+  var box = document.getElementById('share-preview');
+  var txt = box.value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function() {
+      showToast('✅ 接力文案与链接已复制，快去发给朋友吧！');
+      closeModal('modal-share');
+    }).catch(fallbackCopy);
+  } else {
+    fallbackCopy();
+  }
+  function fallbackCopy() {
+    box.focus();
+    box.select();
+    try {
+      document.execCommand('copy');
+      showToast('✅ 已复制！直接粘贴发给微信好友即可');
+      closeModal('modal-share');
+    } catch (e) {
+      showToast('请长按上方输入框手动全选复制');
+    }
+  }
+};
+</script>
+</body>
+</html>
